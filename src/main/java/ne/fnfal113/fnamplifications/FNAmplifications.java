@@ -37,6 +37,7 @@ public final class FNAmplifications extends JavaPlugin implements SlimefunAddon 
         getLogger().info("*             Original project by FN_FAL113                *");
         getLogger().info("*          Minecraft 1.21.11+ / Paper 26.2 target          *");
         getLogger().info("************************************************************");
+        getLogger().info("✦ 💠 Loading FN Amplifications... ✦ | Maintained by wickidcow");
 
         getConfig().options().copyDefaults();
         saveDefaultConfig();
