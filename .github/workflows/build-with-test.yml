@@ -175,7 +175,7 @@ jobs:
   release:
     name: Publish 4.2.8 raw JAR
     needs: compatibility
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') || github.ref_name == github.event.repository.default_branch
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
 
     steps:
@@ -195,12 +195,15 @@ jobs:
         run: |
           set -euo pipefail
           TAG="v${RELEASE_VERSION}"
+          if [[ "$GITHUB_REF" != "refs/tags/$TAG" ]]; then
+            echo "Release tag must match $TAG." >&2
+            exit 1
+          fi
           JAR="dist/${OUTPUT_NAME}"
           test -s "$JAR"
           NOTES="FNAmplifications 4.2.8 prevents inventory drags from inserting player items into the temporary Gem Unbinder selector, while preserving the existing click handling, unbind chances, metadata rules, and whole-stack accepted-attempt tool cost. It retains the Paper 1.21.11 / Java 21 universal release baseline plus Paper 26.2 and 26.3 validation. Slimefun Legacy remains primary and Slimefun United remains compile-validated."
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$JAR" --clobber --repo "$GITHUB_REPOSITORY"
-            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "SF_FNAmplifications ${RELEASE_VERSION}" --notes "$NOTES"
-          else
-            gh release create "$TAG" "$JAR" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "SF_FNAmplifications ${RELEASE_VERSION}" --notes "$NOTES"
+            echo "Release $TAG already exists; refusing to change published assets." >&2
+            exit 1
           fi
+          gh release create "$TAG" "$JAR" --repo "$GITHUB_REPOSITORY" --verify-tag --target "$GITHUB_SHA" --title "SF_FNAmplifications ${RELEASE_VERSION}" --notes "$NOTES"
