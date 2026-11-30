@@ -13,8 +13,8 @@ permissions:
   contents: write
 
 env:
-  RELEASE_VERSION: "4.2.8"
-  OUTPUT_NAME: "SF_FNAmplifications4.2.8.jar"
+  RELEASE_VERSION: "4.2.9"
+  OUTPUT_NAME: "SF_FNAmplifications4.2.9.jar"
 
 jobs:
   compatibility:
@@ -84,7 +84,7 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-      - name: Install checksum-verified Apache Maven 3.10.0
+      - name: Install checksum-verified Apache Maven 3.10.2
         run: bash scripts/install_maven_3_10.sh
 
       - name: Resolve Slimefun coordinate
@@ -120,10 +120,10 @@ jobs:
           -Dslimefun.artifactId=${{ steps.sf.outputs.artifact }}
           -Dslimefun.version=${{ steps.sf.outputs.version }}
 
-      - name: Verify Paper 26.3 alpha
+      - name: Verify Paper 26.3 stable
         run: >-
           mvn -B clean verify
-          -Dpaper.version=26.3-rc-3.build.1-alpha
+          -Dpaper.version=26.3.build.270-stable
           -Dslimefun.groupId=${{ steps.sf.outputs.group }}
           -Dslimefun.artifactId=${{ steps.sf.outputs.artifact }}
           -Dslimefun.version=${{ steps.sf.outputs.version }}
@@ -149,7 +149,7 @@ jobs:
           unzip -p "dist/${OUTPUT_NAME}" plugin.yml | grep -Eq "^version: '?${RELEASE_VERSION}'?$"
           python3 - <<'PY'
           import pathlib, struct, zipfile
-          jar = pathlib.Path('dist/SF_FNAmplifications4.2.8.jar')
+          jar = pathlib.Path('dist/SF_FNAmplifications4.2.9.jar')
           max_major = 0
           with zipfile.ZipFile(jar) as zf:
               for name in zf.namelist():
@@ -158,7 +158,7 @@ jobs:
                       if data[:4] == b'\xca\xfe\xba\xbe':
                           max_major = max(max_major, struct.unpack('>H', data[6:8])[0])
           print(f'{jar}: maximum class major version {max_major}')
-          if max_major > 65:
+          if max_major == 0 or max_major > 65:
               raise SystemExit('JAR contains classes newer than Java 21 bytecode')
           PY
           sha256sum "dist/${OUTPUT_NAME}"
@@ -173,7 +173,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    name: Publish 4.2.8 raw JAR
+    name: Publish 4.2.9 raw JAR
     needs: compatibility
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
@@ -187,6 +187,7 @@ jobs:
         with:
           name: ${{ env.OUTPUT_NAME }}
           path: dist
+          skip-decompress: true
 
       - name: Publish GitHub release
         env:
@@ -201,7 +202,7 @@ jobs:
           fi
           JAR="dist/${OUTPUT_NAME}"
           test -s "$JAR"
-          NOTES="FNAmplifications 4.2.8 prevents inventory drags from inserting player items into the temporary Gem Unbinder selector, while preserving the existing click handling, unbind chances, metadata rules, and whole-stack accepted-attempt tool cost. It retains the Paper 1.21.11 / Java 21 universal release baseline plus Paper 26.2 and 26.3 validation. Slimefun Legacy remains primary and Slimefun United remains compile-validated."
+          NOTES="FNAmplifications 4.2.9 includes the maintained decorative startup notice and retains protection against inventory drags inserting player items into the temporary Gem Unbinder selector, while preserving the existing click handling, unbind chances, metadata rules, and whole-stack accepted-attempt tool cost. It retains the Paper 1.21.11 / Java 21 universal release baseline plus Paper 26.2 and 26.3 validation. Slimefun Legacy remains primary and Slimefun United remains compile-validated."
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release $TAG already exists; refusing to change published assets." >&2
             exit 1
