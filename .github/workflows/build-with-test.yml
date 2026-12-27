@@ -13,8 +13,8 @@ permissions:
   contents: write
 
 env:
-  RELEASE_VERSION: "4.2.9"
-  OUTPUT_NAME: "SF_FNAmplifications4.2.9.jar"
+  RELEASE_VERSION: "4.2.10"
+  OUTPUT_NAME: "SF_FNAmplifications4.2.10.jar"
 
 jobs:
   compatibility:
@@ -149,7 +149,7 @@ jobs:
           unzip -p "dist/${OUTPUT_NAME}" plugin.yml | grep -Eq "^version: '?${RELEASE_VERSION}'?$"
           python3 - <<'PY'
           import pathlib, struct, zipfile
-          jar = pathlib.Path('dist/SF_FNAmplifications4.2.9.jar')
+          jar = pathlib.Path('dist/SF_FNAmplifications4.2.10.jar')
           max_major = 0
           with zipfile.ZipFile(jar) as zf:
               for name in zf.namelist():
@@ -173,12 +173,12 @@ jobs:
           if-no-files-found: error
 
   release:
-    name: Publish 4.2.9 raw JAR
+    name: Publish 4.2.10 raw JAR
     needs: compatibility
     if: >-
       startsWith(github.ref, 'refs/tags/v') ||
       (github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-       contains(github.event.head_commit.message, '[release-fnamplifications-4.2.9]'))
+       contains(github.event.head_commit.message, '[release-fnamplifications-4.2.10]'))
     runs-on: ubuntu-latest
 
     steps:
@@ -202,8 +202,8 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
             test "$GITHUB_EVENT_NAME" = push
-            test "$RELEASE_VERSION" = '4.2.9'
-            git log -1 --format=%B | grep -Fq '[release-fnamplifications-4.2.9]'
+            test "$RELEASE_VERSION" = '4.2.10'
+            git log -1 --format=%B | grep -Fq '[release-fnamplifications-4.2.10]'
             test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" = "$GITHUB_SHA"
             for endpoint in "releases/tags/$TAG" "git/ref/tags/$TAG"; do
               if gh api "repos/$GITHUB_REPOSITORY/$endpoint" >/dev/null 2>"$RUNNER_TEMP/release-absence.err"; then
@@ -219,7 +219,7 @@ jobs:
           fi
           JAR="dist/${OUTPUT_NAME}"
           test -s "$JAR"
-          NOTES="FNAmplifications 4.2.9 includes the maintained decorative startup notice and retains protection against inventory drags inserting player items into the temporary Gem Unbinder selector, while preserving the existing click handling, unbind chances, metadata rules, and whole-stack accepted-attempt tool cost. It retains the Paper 1.21.11 / Java 21 universal release baseline plus Paper 26.2 and 26.3 validation. Slimefun Legacy remains primary and Slimefun United remains compile-validated."
+          NOTES="FNAmplifications 4.2.10. Use the same ingredient checks at the Assembly Station, Gem Altar and Magic Altar. The Gem Altar returns a clean glass bottle when it consumes a single drinkable potion. Requires the new Legacy crafting hook for ValhallaMMO support. Older cores keep their previous ingredient rules."
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release $TAG already exists; refusing to change published assets." >&2
             exit 1

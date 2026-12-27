@@ -77,7 +77,7 @@ public class FnAssemblyStation extends MultiBlockMachine {
 
     private boolean canCraft(Inventory inv, ItemStack[] recipe) {
         for(int j = 0; j < inv.getContents().length; j++) {
-            if (!SlimefunUtils.isItemSimilar(inv.getContents()[j], recipe[j], true)) {
+            if (!CraftingIngredients.matches(inv.getContents()[j], recipe[j], true)) {
                 return false;
             }
         }
@@ -108,7 +108,7 @@ public class FnAssemblyStation extends MultiBlockMachine {
         for(int j = 0; j < 9; j++) {
             ItemStack item = inv.getContents()[j];
 
-            if (item != null && item.getType() != Material.AIR && SlimefunUtils.isItemSimilar(inv.getContents()[j], recipe[j], true)) {
+            if (item != null && item.getType() != Material.AIR && CraftingIngredients.matches(inv.getContents()[j], recipe[j], true)) {
                 ItemUtils.consumeItem(item, recipe[j].getAmount(),true);
             }
         }
